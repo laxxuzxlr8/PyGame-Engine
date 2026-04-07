@@ -12,14 +12,14 @@ class StateManager:
         else:
             print(f"[StateManager] State '{name}' do not exist.")
     
-    def handle_events(self, events):
+    def handle_events(self, ctx):
         if self.current_state and hasattr(self.current_state, "handle_events"):
-            self.current_state.handle_events(events)
+            self.current_state.handle_events(ctx)
             
     def update(self, ctx):
         if self.current_state:
             self.current_state.update(ctx)
             
-    def draw (self, surface):
+    def draw (self, ctx):
         if self.current_state:
-            self.current_state.draw(surface)
+            self.current_state.draw(ctx)

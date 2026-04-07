@@ -1,14 +1,18 @@
 import pygame
 import sys
+
 from core.renderer import Renderer
+from core.input_manager import InputManager
+from core.time import Time
+from core.state_manager import StateManager
+from core.context import Context
+
+from states.menu_state import MenuState
+from states.options_state import OptionsState
+
 from core.config import FPS, SCREEN_WIDTH, SCREEN_HEIGHT
 
-from core.state_manager import StateManager
-from states.menu_state import MenuState
 
-from core.input_manager import InputManager
-
-from core.context import Context
 
 class Game:
     def __init__(self):
@@ -19,47 +23,44 @@ class Game:
         )
         pygame.display.set_caption("Dungeon's Cards")
 
-        self.state_manager = StateManager()
-        self.state_manager.add_state("menu", MenuState(self))
-        self.state_manager.set_state("menu")
-        
-        self.input = InputManager()
-
         self.clock = pygame.time.Clock()
         self.running = True
         
         self.renderer = Renderer(self.screen)
+        self.input = InputManager()
+        self.state_manager = StateManager()
+        self.time = Time()
         
-    def handle_events(self):
-        events = pygame.event.get()
+        self.ctx = Context(
+            renderer=self.renderer,
+            input_manager=self.input,
+            state_manager=self.state_manager,
+            time_manager=self.time
+        )
         
-        for event in events:
-            if event.type == pygame.QUIT:
-                self.running = False
-        
-        self.input.process_events(events)
-        self.state_manager.handle_events(events)
-                
-    def update(self, dt):
-        ctx = Context(self.input, self.renderer, dt)
-        self.state_manager.update(ctx)
-    
-    def draw(self):
-        surface = self.renderer.get_surface()
-        surface.fill((30, 30, 30))
-        
-        self.state_manager.draw(surface)
-        
-        self.renderer.present()
+        self.state_manager.add_state("menu", MenuState(self))
+        self.state_manager.add_state("options", OptionsState(self))
+        self.state_manager.set_state("menu")
     
     def run(self):
         while self.running:
             
-            dt = self.clock.tick(FPS)
+            events = pygame.event.get()
             
-            self.handle_events()
-            self.update(dt)
-            self.draw()
+            dt = self.clock.tick(FPS)
+        
+            self.time.update(dt)
+            self.input.process_events(events)
+            
+            for event in events:
+                if event.type == pygame.QUIT:
+                    self.running = False
+            
+            self.state_manager.handle_events(self.ctx)
+            self.state_manager.update(self.ctx)
+            self.state_manager.draw(self.ctx)
+            
+            self.renderer.present()
         
         pygame.quit()
         sys.exit()

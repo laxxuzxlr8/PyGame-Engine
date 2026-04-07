@@ -1,9 +1,9 @@
 class State:
-    def handle_events(self, events):
+    def handle_events(self, ctx):
         pass
     
     def update(self, ctx):
         pass
     
-    def draw(self, surface):
+    def draw(self, ctx):
         pass

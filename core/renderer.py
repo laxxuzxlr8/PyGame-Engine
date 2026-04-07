@@ -32,7 +32,6 @@ class Renderer:
         self.scale = scale
         self.offset = (x, y)
         
-        # self.screen.fill((20, 20, 20))
         self.screen.blit(scaled, (x, y))
         
         pygame.display.flip()
