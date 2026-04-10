@@ -27,21 +27,22 @@ class Button(UIElement):
         self.label.parent = self
             
     def update(self, ctx):
+        renderer = ctx.get("renderer")
+        input = ctx.get("input")
         
         if self.parent is None:
             self.rect = apply_anchors(
                 self.rect,
                 self.pos,
                 self.anchor,
-                ctx.renderer.base_surface.get_size()
+                renderer.base_surface.get_size()
             )
         
-        mouse_pos = ctx.input.get_mouse_pos_world(ctx.renderer)
+        mouse_pos = input.get_mouse_pos_world(renderer)
         
-        # mouse_pos = ctx.input.mouse_pos
-        mouse_down = ctx.input.mouse_buttons_down
-        mouse_pressed = ctx.input.mouse_pressed
-        mouse_released = ctx.input.mouse_released
+        mouse_down = input.mouse_buttons_down
+        mouse_pressed = input.mouse_pressed
+        mouse_released = input.mouse_released
         
         if not self.enabled:
             self.state = "disabled"

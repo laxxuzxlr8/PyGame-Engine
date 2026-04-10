@@ -3,16 +3,22 @@ class UIManager:
         self.elements = []
         
     def add(self, element):
+        element.ui_manager = self
         self.elements.append(element)
     
-    # def handle_events(self, events):
-    #     for e in self.elements:
-    #         e.handle_events(events)
+    def remove(self, element):
+        if element in self.elements:
+            self.elements.remove(element)
+            
+    def clear(self):
+        self.elements.clear()
     
     def update(self, ctx):
         for e in self.elements:
-            e.update(ctx)
+            if getattr(e, "visible", True) and getattr(e, "enabled", True):
+                e.update(ctx)
             
     def draw(self, surface):
         for e in self.elements:
-            e.draw(surface)
+            if getattr(e, "visible", True):
+                e.draw(surface)

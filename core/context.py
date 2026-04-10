@@ -1,8 +1,9 @@
 class Context:
-    def __init__(self, input_manager, renderer, state_manager, time_manager):
-        self.input = input_manager
-        self.renderer = renderer
-        self.state = state_manager
-        self.time = time_manager
+    def __init__(self):
+        self.services = {}
         
-        self.data = {}
+    def register(self, name, service):
+        self.services[name] = service
+        
+    def get(self, name):
+        return self.services[name]

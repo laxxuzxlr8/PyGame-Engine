@@ -40,6 +40,8 @@ class Label(UIElement):
             self._dirty = True
         
     def update(self, ctx):
+        renderer = ctx.get("renderer")
+        
         if self._dirty:
             self._render()
             
@@ -48,7 +50,7 @@ class Label(UIElement):
                 self.rect,
                 self.pos,
                 self.anchor,
-                ctx.renderer.base_surface.get_size()
+                renderer.base_surface.get_size()
             )
     
     def draw(self, surface):

@@ -44,26 +44,58 @@ class Panel(UIElement):
                 y += child.rect.height + self.spacing
                 
         elif self.layout == "horizontal":
-            x = self.rect.x + self.padding
+            # x = self.rect.x + self.padding
+            count = len(self.children)
+            if count == 0:
+                return
             
-            for child in self.children:
-                if self.aling == "start":
-                    y = self.rect.y + self.padding
-                elif self.aling == "center":
+            total_width = sum(child.rect.width for child in self.children)
+            available_width = self.rect.width - self.padding * 2
+                
+            if self.aling == "space_between" and count > 1:
+                space = (available_width - total_width) / (count - 1)
+                x = self.rect.x + self.padding
+                
+                for child in self.children:
                     y = self.rect.centery - child.rect.height // 2
-                elif self.aling == "end":
-                    y = self.rect.bottom - self.padding - child.rect.height
+                    child.rect.topleft = (x, y)
+                    x += child.rect.width + space
                     
-                child.rect.topleft = (x, y)
-                x += child.rect.width + self.spacing
+            elif self.aling == "space_around":
+                space = (available_width - total_width) / (count + 1)
+                x = self.rect.x + self.padding + space
+                
+                for child in self.children:
+                    y = self.rect.centery - child.rect.height // 2    
+                    child.rect.topleft = (x, y)
+                    x += child.rect.width + space
+                    
+            else:
+                x = self.rect.x + self.padding
+                
+                for child in self.children:
+                    if self.aling == "start":
+                        y = self.rect.y + self.padding
+                    elif self.aling == "center":
+                        y = self.rect.centery - child.rect.height // 2
+                    elif self.aling == "end":
+                        y = self.rect.bottom - self.padding - child.rect.height
+                    else:
+                        y = self.rect.y - self.padding
+                        
+                    child.rect.topleft = (x, y)
+                    x += child.rect.width + self.spacing
                     
     def update(self, ctx):
-        self.rect = apply_anchors(
-            self.rect,
-            self.pos,
-            self.anchor,
-            ctx.renderer.base_surface.get_size()
-        )
+        renderer = ctx.get("renderer")
+        
+        if self.parent is None:
+            self.rect = apply_anchors(
+                self.rect,
+                self.pos,
+                self.anchor,
+                renderer.base_surface.get_size()
+            )
         self._layout_children()
             
         for child in self.children:

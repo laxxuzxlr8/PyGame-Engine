@@ -11,7 +11,8 @@ class Player(Entity):
     def update(self, ctx):
         dx, dy = 0, 0
         
-        input = ctx.input
+        input = ctx.get("input")
+        time = ctx.get("time")
         
         if input.is_key_down(pygame.K_a):
             dx -= 1
@@ -27,7 +28,7 @@ class Player(Entity):
             dx /= length
             dy /= length
         
-        dt = ctx.time.dt if ctx.time else 0.016
+        dt = time.dt if time else 0.016
         
         self.pos[0] += dx * self.speed * dt
         self.pos[1] += dy * self.speed * dt

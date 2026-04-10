@@ -56,12 +56,5 @@ class InputManager:
         return self.mouse_pos
     
     def get_mouse_pos_world(self, renderer):
-        mx, my = self.mouse_pos
-        
-        ox, oy = renderer.offset
-        scale = renderer.scale
-        
-        return(
-            (mx - ox) // scale,
-            (my - oy) // scale
-        )
+        screen_pos = pygame.mouse.get_pos()
+        return renderer.screen_to_world(screen_pos)
